@@ -113,7 +113,7 @@ logger = logging.getLogger(__name__)
 
 os.environ['VLLM_USE_V1'] = '0'
 
-login(token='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')
+login(token='xxx')
 
 
 import re
