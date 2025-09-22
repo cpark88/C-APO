@@ -120,49 +120,24 @@ def main(script_args, training_args, model_args):
     # Load datasets
     ################
     
-    
-    ################################################################################################################################
-    # gudok case
-    ################################################################################################################################
-    
-    domain = "subsc"
-    dataset_train = []
-    
-    # task1: ranking
-    with open(f"./gudok/gudok_dataset/foundation_{domain}_20250915_train.json", 'r', encoding='utf-8') as f:
-        dataset_train_3 = json.load(f)
-        random.shuffle(dataset_train_3)
-        print("train1:", len(dataset_train_3))
-        dataset_train.extend(dataset_train_3)
+  
 
-    with open(f"./gudok/gudok_dataset/foundation_{domain}_20250915_test.json", 'r', encoding='utf-8') as f:
+  
+
+    domain = training_args.domain
+    dataset_train = []
+
+    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_case_1_20250521_sample.json", 'r', encoding='utf-8') as f:
+        dataset_train_1 = json.load(f)
+        random.shuffle(dataset_train_1)
+        print("train3:", len(dataset_train_1))
+        dataset_train.extend(dataset_train_1)
+    random.shuffle(dataset_train)
+        
+    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521_sample.json", 'r', encoding='utf-8') as f:
         dataset_test = json.load(f)
         random.shuffle(dataset_test)
-        dataset_test = dataset_test[:300]
-    ################################################################################################################################
-    
-    
-
-
-    ################################################################################################################################    
-    # amazon case
-    ################################################################################################################################
-#     domain = training_args.domain
-#     dataset_train = []
-
-#     with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_case_1_20250521.json", 'r', encoding='utf-8') as f:
-#         dataset_train_1 = json.load(f)
-#         random.shuffle(dataset_train_1)
-#         # dataset_train_1 = dataset_train_1[:100]
-#         print("train3:", len(dataset_train_1))
-#         dataset_train.extend(dataset_train_1)
-#     random.shuffle(dataset_train)
-        
-#     with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521.json", 'r', encoding='utf-8') as f:
-#         dataset_test = json.load(f)
-#         random.shuffle(dataset_test)
-#         dataset_test = dataset_test[:100]  
-    ################################################################################################################################
+        dataset_test = dataset_test[:100]  
         
     
     dataset_train = Dataset.from_list(dataset_train)
@@ -189,29 +164,18 @@ def main(script_args, training_args, model_args):
     # chat-template
     ################
     
-#     # amazon case
-#     def make_sft_conversation(example, prompt_column: str = 'input', completion_column: str = 'output', add_generation_prompt = False):
-#         prompt = []
-
-#         prompt.append({"role": "system", "content": example["system_prompt"]})        
-#         prompt.append({"role": "user", "content": example[prompt_column]})
-#         prompt.append({"role": "assistant", "content": example[completion_column] + tokenizer.eos_token})
-#         return {'text':tokenizer.apply_chat_template(prompt, tokenize=False, add_generation_prompt=add_generation_prompt)}
-    
-    
-    # gudok case
-    def make_sft_conversation(example, add_generation_prompt = False):
+    # amazon case
+    def make_sft_conversation(example, prompt_column: str = 'input', completion_column: str = 'output', add_generation_prompt = False):
         prompt = []
 
         prompt.append({"role": "system", "content": example["system_prompt"]})        
-        # prompt.append({"role": "user", "content": example["instruction"] + "\n\n" + example["user_context"] + "\n\n" + example["candidate"] })
-        prompt.append({"role": "user", "content": example["instruction"] + "\n\n" + example["candidate"] + "\n\n" + example["user_context"] }) # 순서변경
-        prompt.append({"role": "assistant", "content": example["output"] + tokenizer.eos_token})
+        prompt.append({"role": "user", "content": example[prompt_column]})
+        prompt.append({"role": "assistant", "content": example[completion_column] + tokenizer.eos_token})
         return {'text':tokenizer.apply_chat_template(prompt, tokenize=False, add_generation_prompt=add_generation_prompt)}
+    
 
     
     data_seed = 42
-    # dataset['train'] = dataset['train'].shuffle(42).map(make_sft_conversation)
     dataset['train'] = dataset['train'].shuffle(42).map(make_sft_conversation) # curriculum no shuffle
     dataset['test'] = dataset['test'].shuffle(42).map(make_sft_conversation)
     print(dataset['train']['text'][0])
@@ -222,7 +186,7 @@ def main(script_args, training_args, model_args):
     # Alphaca Style
     # response_template = "<|im_start|>assistant" #qwen style
     response_template = "<start_of_turn>model" #gemma style
-    collator = DataCollatorForCompletionOnlyLM(response_template, tokenizer=tokenizer)#, pad_to_multiple_of=8)  
+    collator = DataCollatorForCompletionOnlyLM(response_template, tokenizer=tokenizer)
 
     trainer = SFTTrainer(
         model=model,

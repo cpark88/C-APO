@@ -12,45 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""
-DPO script for decoder language models.
-
-Usage:
-
-# Full training
-python trl/scripts/dpo.py \
-    --dataset_name trl-lib/ultrafeedback_binarized \
-    --model_name_or_path Qwen/Qwen2-0.5B-Instruct \
-    --learning_rate 5.0e-7 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --gradient_accumulation_steps 8 \
-    --gradient_checkpointing \
-    --logging_steps 25 \
-    --eval_strategy steps \
-    --eval_steps 50 \
-    --output_dir Qwen2-0.5B-DPO \
-    --no_remove_unused_columns
-
-# LoRA:
-python trl/scripts/dpo.py \
-    --dataset_name trl-lib/ultrafeedback_binarized \
-    --model_name_or_path Qwen/Qwen2-0.5B-Instruct \
-    --learning_rate 5.0e-6 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --gradient_accumulation_steps 8 \
-    --gradient_checkpointing \
-    --logging_steps 25 \
-    --eval_strategy steps \
-    --eval_steps 50 \
-    --output_dir Qwen2-0.5B-DPO \
-    --no_remove_unused_columns \
-    --use_peft \
-    --lora_r 32 \
-    --lora_alpha 16
-"""
-
 import logging
 import os
 import sys
@@ -61,12 +22,6 @@ import transformers
 from datasets import load_dataset, load_from_disk
 from transformers import set_seed
 from transformers.trainer_utils import get_last_checkpoint
-
-from src.open_r1.configs import SFTConfig, DPOConfig
-from src.open_r1.utils import get_tokenizer, get_model
-from src.open_r1.utils.callbacks import get_callbacks
-from src.open_r1.utils.wandb_logging import init_wandb_training
-
 from trl import (
     ModelConfig,
     ScriptArguments,
@@ -76,15 +31,9 @@ from trl import (
     get_peft_config,
     get_quantization_config,
     DataCollatorForCompletionOnlyLM,
-    # DPOConfig,
 )
-
-# from src.open_r1.utils.prompt import Prompt
 from datasets import Dataset
 import json
-
-
-
 import os
 import torch
 import re
@@ -94,20 +43,19 @@ from peft import get_peft_model, get_peft_model_state_dict, LoraConfig, TaskType
 from transformers import AutoTokenizer, TrainingArguments, AutoModelForCausalLM, BitsAndBytesConfig
 from datasets import load_dataset, load_from_disk
 from trl import DPOTrainer
-from src.open_r1.cadpo_trainer import CADPOTrainer, DataCollatorForTripletPreference
-
 from peft import LoraConfig, prepare_model_for_kbit_training, get_peft_model
-# from utils import find_all_linear_names, print_trainable_parameters
 from transformers import LlamaForCausalLM, LlamaTokenizer
-
-# from src.open_r1.utils.prompt import Prompt
-import random
-
 import torch
 import bitsandbytes as bnb
 from accelerate import Accelerator
 from datasets import Dataset, DatasetDict
 from huggingface_hub import login
+
+from src.open_r1.configs import SFTConfig, DPOConfig
+from src.open_r1.utils import get_tokenizer, get_model
+from src.open_r1.utils.callbacks import get_callbacks
+from src.open_r1.utils.wandb_logging import init_wandb_training
+from src.open_r1.cadpo_trainer import CADPOTrainer, DataCollatorForTripletPreference
 
 logger = logging.getLogger(__name__)
 
@@ -149,8 +97,6 @@ def extract_title_itemid_pairs(text, exclude_ids=None):
 
     pattern = r"title:([^\n]+?)\s+- item_id:([^\s\\]+)"
     matches = re.findall(pattern, text)
-
-    # 제외할 ID가 포함된 경우는 필터링
     filtered = [
         (title.strip(), item_id.strip())
         for title, item_id in matches
@@ -196,33 +142,14 @@ def main(script_args, training_args, model_args):
     domain = training_args.domain #"Amazon_Fashion"
     dataset_train = []
 
-
-    # case1: rationales + items
-    
-    # with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_case_1_20250521.json", 'r', encoding='utf-8') as f:
-    #     dataset_train_1 = json.load(f)
-    #     print("train1:", len(dataset_train_1))
-    #     random.shuffle(dataset_train_1)
-    #     dataset_train_1 = dataset_train_1[:500]
-    #     dataset_train.extend(dataset_train_1)
         
-        
-    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_tdpo_case_1_20250521.json", 'r', encoding='utf-8') as f:
+    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_tdpo_case_1_20250521_sample.json", 'r', encoding='utf-8') as f:
         dataset_train_1 = json.load(f)
-        # dataset_train_1 = [item for item in dataset_train_1 if item.get("neg_type") == "random"]
         print("train1:", len(dataset_train_1))
         random.shuffle(dataset_train_1)
-        # dataset_train_1 = dataset_train_1[:500]
         dataset_train.extend(dataset_train_1)
-        
-    # with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521.json", 'r', encoding='utf-8') as f:
-    #     dataset_test = json.load(f)
-    #     random.shuffle(dataset_test)
-    #     dataset_test = dataset_test[:500]  
-        
-        
+
     dataset_train = Dataset.from_list(dataset_train)
-    # dataset_test = Dataset.from_list(dataset_test)
     
     dataset = DatasetDict({
                 "train": dataset_train,
@@ -232,38 +159,7 @@ def main(script_args, training_args, model_args):
     ################
     # Load tokenizer
     ################
-    tokenizer = get_tokenizer(model_args, training_args)
-    # tokenizer.pad_token = tokenizer.eos_token #향후 뺴야함.
-    
-    ################
-    # Load datasets
-    ################
-#     #only ID
-#     def make_dpo_conversation(example):
-#         base_messages = []
-#         base_messages.append({"role": "user", "content": example["system_prompt"] + example["input"]}) #user context
-
-#         positive_item_nm, positive_item_id = extract_tagged_item_info(example['output'])
-#         chosen_answer = positive_item_nm + " "+ positive_item_id 
-
-
-#         positive_item_id_only = extract_item_id_from_tag(positive_item_id)
-#         neg_item_nm, neg_item_id = random.choice( extract_title_itemid_pairs( example["input"].split(
-#             "[Candidate List]: ")[1].split("***Instruction***")[0], positive_item_id_only ) )
-
-#         rejected_answer = "<item_nm> "+neg_item_nm+" </item_nm>"+" <item_id> "+neg_item_id+" </item_id>"
-
-
-
-#         chosen_messages = base_messages + [{"role": "assistant", "content": chosen_answer+ tokenizer.eos_token}]
-#         rejected_messages = base_messages + [{"role": "assistant", "content": rejected_answer+ tokenizer.eos_token}]
-#         return {
-#             # "prompt": base_messages,
-#             "chosen": chosen_messages,
-#             "rejected": rejected_messages
-#         }
-    
-    
+    tokenizer = get_tokenizer(model_args, training_args)    
     
     def make_tdpo_conversation(example):
         base_messages = []
@@ -278,11 +174,7 @@ def main(script_args, training_args, model_args):
         chosen_messages = base_messages + [{"role": "assistant", "content": chosen_answer}]
         rejected_hard_messages = base_messages + [{"role": "assistant", "content": rejected_hard_answer}]
         rejected_easy_messages = base_messages + [{"role": "assistant", "content": rejected_easy_answer}]
-        # chosen_messages = [{"role": "assistant", "content": chosen_answer}]
-        # rejected_hard_messages = [{"role": "assistant", "content": rejected_hard_answer}]
-        # rejected_easy_messages = [{"role": "assistant", "content": rejected_easy_answer}]
         return {
-            # "prompt": base_messages,
             "chosen": chosen_messages,
             "rejected_hard": rejected_hard_messages,
             "rejected_easy": rejected_easy_messages,
@@ -292,20 +184,9 @@ def main(script_args, training_args, model_args):
         }
     
     data_seed = 42
-    # dataset['train'] = dataset['train'].shuffle(42).map(make_sft_conversation)
-    dataset['train'] = dataset['train'].shuffle(42).map(make_tdpo_conversation) # curriculum no shuffle
-    # dataset['test'] = dataset['test'].shuffle(42).map(make_dpo_conversation)
+    dataset['train'] = dataset['train'].shuffle(42).map(make_tdpo_conversation)
     print(dataset['train']['rejected_hard'][0])
-    
-
-
-#     # Model arguments
-#     training_args.model_name_or_path = f"""/home/jovyan/cp-gpu-4-datavol-one-model/one-model-v4/one_model_v4_work/open-r1_20250411/data/google_gemma-3-1b-it_sft_003_amazon_{training_args.domain}_lora"""
-#     training_args.hub_model_id = f"""google_gemma-3-1b-it_dpo_001_amazon_{training_args.domain}"""
-#     training_args.output_dir = f"""data/google_gemma-3-1b-it_dpo_001_amazon_{training_args.domain}"""
-    
-    
-    
+        
     ###################
     # Load model
     ###################
@@ -320,10 +201,6 @@ def main(script_args, training_args, model_args):
         )
     else:
         ref_model = None
-    # # Alphaca Style
-    # # response_template = "<|im_start|>assistant"
-    # response_template = "<start_of_turn>model"
-    # collator = DataCollatorForCompletionOnlyLM(response_template, tokenizer=tokenizer)#, pad_to_multiple_of=8)  
     
     trainer = CADPOTrainer(
         model = base_model,
@@ -333,7 +210,6 @@ def main(script_args, training_args, model_args):
         eval_dataset=dataset[script_args.dataset_test_split] if training_args.eval_strategy != "no" else None,
         processing_class=tokenizer,
         peft_config=peft_config,
-        # data_collator=DataCollatorForTripletPreference(pad_token_id=tokenizer.pad_token_id)
     )
 
 

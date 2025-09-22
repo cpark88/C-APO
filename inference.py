@@ -90,7 +90,7 @@ def inference():
     llm = LLM(model=model_name, max_model_len=13000, tensor_parallel_size=2, dtype=torch.bfloat16, trust_remote_code=True)
     tokenizer = llm.get_tokenizer()
     
-    with open(f'src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521.json', 'r', encoding='utf-8') as f:
+    with open(f'src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521_sample.json', 'r', encoding='utf-8') as f:
         df_final_amazon = json.load(f)        
     ground_truth = [ extract_items(df_final_amazon[index]['output']) for index in range(len(df_final_amazon)) ]
         
