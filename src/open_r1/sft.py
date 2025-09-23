@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 
 os.environ['VLLM_USE_V1'] = '0'
 
-login(token='xxx')
+login(token='XXX')
 
 
 def main(script_args, training_args, model_args):
@@ -98,7 +98,7 @@ def main(script_args, training_args, model_args):
         dataset_train.extend(dataset_train_1)
     random.shuffle(dataset_train)
         
-    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521_sample.json", 'r', encoding='utf-8') as f:
+    with open(f"./src/open_r1/rationales/amazon_dataset/llm_dataset/amazon_{domain}_llm_test_20250521_sample.json", 'r', encoding='utf-8') as f:
         dataset_test = json.load(f)
         random.shuffle(dataset_test)
         dataset_test = dataset_test[:100]  

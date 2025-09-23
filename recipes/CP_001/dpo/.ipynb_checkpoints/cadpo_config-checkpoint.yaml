@@ -1,11 +1,11 @@
 # Data training arguments
 dataset_name: '../data/'
 dataset_num_proc: 48
-domain : "Clothing_Shoes_and_Jewelry"
+domain : "Grocery_and_Gourmet_Food"
 # Model arguments
-model_name_or_path: '../data/google_gemma-3-1b-it_sft_001_amazon_Clothing_Shoes_and_Jewelry_lora'
-hub_model_id: 'google_gemma-3-1b-it_cadpo_001_amazon_Clothing_Shoes_and_Jewelry'
-output_dir: 'data/google_gemma-3-1b-it_cadpo_001_amazon_Clothing_Shoes_and_Jewelry'
+model_name_or_path: './data/google_gemma-3-4b-it_sft_001_amazon_Grocery_and_Gourmet_Food_lora'
+hub_model_id: 'google_gemma-3-4b-it_cadpo_001_amazon_Grocery_and_Gourmet_Food'
+output_dir: 'data/google_gemma-3-4b-it_cadpo_001_amazon_Grocery_and_Gourmet_Food'
 model_revision: main
 torch_dtype: bfloat16
 attn_implementation: flash_attention_2
