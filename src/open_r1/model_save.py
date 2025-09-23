@@ -1,7 +1,16 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# -----------------------------------------------------------------------------
+# Author      : -
+# Email       : -
+# Date        : 2025-09-23
+# Description : inference
+# License     : -
+# -----------------------------------------------------------------------------
+
 import logging
 import os
 import sys
-
 import datasets
 import torch
 import transformers
@@ -46,14 +55,12 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.model_name_or_path, trust_remote_code=args.trust_remote_code, revision='main')
     tokenizer.save_pretrained(args.output_dir+'_lora')
     
-    # gemma 3 27b case
+    # gemma 3 case (processor not tokenizer)
     try:
         processor = AutoProcessor.from_pretrained(args.model_name_or_path) 
         processor.save_pretrained(args.output_dir+'_lora')
     except:
         pass
-    
-    ###
     
 if __name__ == "__main__":
     main()

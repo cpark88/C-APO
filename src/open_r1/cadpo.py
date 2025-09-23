@@ -1,20 +1,19 @@
-# Copyright 2025 The HuggingFace Team. All rights reserved.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# -----------------------------------------------------------------------------
+# Author      : -
+# Email       : -
+# Date        : 2025-09-23
+# Description : inference
+# License     : -
+# -----------------------------------------------------------------------------
 
 import logging
 import os
 import sys
+import re
+import json
+from typing import Optional, Tuple
 
 import datasets
 import torch
@@ -33,12 +32,7 @@ from trl import (
     DataCollatorForCompletionOnlyLM,
 )
 from datasets import Dataset
-import json
-import os
-import torch
-import re
 import random
-
 from peft import get_peft_model, get_peft_model_state_dict, LoraConfig, TaskType, PeftModel
 from transformers import AutoTokenizer, TrainingArguments, AutoModelForCausalLM, BitsAndBytesConfig
 from datasets import load_dataset, load_from_disk
@@ -64,8 +58,7 @@ os.environ['VLLM_USE_V1'] = '0'
 login(token='xxx')
 
 
-import re
-from typing import Optional, Tuple
+
 
 def extract_tagged_item_info(text: str) -> Optional[Tuple[str, str]]:
     """
@@ -143,7 +136,7 @@ def main(script_args, training_args, model_args):
     dataset_train = []
 
         
-    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_tdpo_case_1_20250521_sample.json", 'r', encoding='utf-8') as f:
+    with open(f"./src/open_r1/rationales/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_tdpo_case_1_20250521_sample.json", 'r', encoding='utf-8') as f:
         dataset_train_1 = json.load(f)
         print("train1:", len(dataset_train_1))
         random.shuffle(dataset_train_1)
@@ -246,7 +239,6 @@ def main(script_args, training_args, model_args):
     if trainer.accelerator.is_main_process:
         trainer.create_model_card(**kwargs)
         # Restore k,v cache for fast inference
-        # trainer.model.config.use_cache = True
         trainer.model.config.save_pretrained(training_args.output_dir)
 
     ##########

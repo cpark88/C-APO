@@ -1,43 +1,17 @@
-# Copyright 2025 The HuggingFace Team. All rights reserved.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
-"""
-Supervised fine-tuning script for decoder language models.
-
-Usage:
-
-# One 1 node of 8 x H100s
-accelerate launch --config_file=recipes/accelerate_configs/zero3.yaml src/open_r1/sft.py \
-    --model_name_or_path Qwen/Qwen2.5-1.5B-Instruct \
-    --dataset_name HuggingFaceH4/Bespoke-Stratos-17k \
-    --learning_rate 2.0e-5 \
-    --num_train_epochs 1 \
-    --packing \
-    --max_seq_length 4096 \
-    --per_device_train_batch_size 2 \
-    --gradient_accumulation_steps 8 \
-    --gradient_checkpointing \
-    --bf16 \
-    --logging_steps 5 \
-    --eval_strategy steps \
-    --eval_steps 100 \
-    --output_dir data/Qwen2.5-1.5B-Open-R1-Distill
-"""
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# -----------------------------------------------------------------------------
+# Author      : -
+# Email       : -
+# Date        : 2025-09-23
+# Description : inference
+# License     : -
+# -----------------------------------------------------------------------------
 
 import logging
 import os
 import sys
+import json
 
 import datasets
 import torch
@@ -45,13 +19,6 @@ import transformers
 from datasets import load_dataset, load_from_disk
 from transformers import set_seed
 from transformers.trainer_utils import get_last_checkpoint
-
-from src.open_r1.configs import SFTConfig
-from src.open_r1.utils import get_tokenizer, get_model
-from src.open_r1.utils.callbacks import get_callbacks
-from src.open_r1.utils.wandb_logging import init_wandb_training
-from src.open_r1.utils.prompt import Prompt
-
 from trl import (
     ModelConfig,
     ScriptArguments,
@@ -63,13 +30,16 @@ from trl import (
 )
 
 from trl import DataCollatorForCompletionOnlyLM
-
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoConfig
 import random
-import json
 from datasets import Dataset, DatasetDict
 from huggingface_hub import login
+
+from src.open_r1.configs import SFTConfig
+from src.open_r1.utils import get_tokenizer, get_model
+from src.open_r1.utils.callbacks import get_callbacks
+from src.open_r1.utils.wandb_logging import init_wandb_training
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +49,6 @@ login(token='xxx')
 
 
 def main(script_args, training_args, model_args):
-    
     
     os.environ["WANDB_MODE"] = "offline"
     # Set seed for reproducibility
@@ -119,15 +88,10 @@ def main(script_args, training_args, model_args):
     ################
     # Load datasets
     ################
-    
-  
-
-  
-
     domain = training_args.domain
     dataset_train = []
 
-    with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_case_1_20250521_sample.json", 'r', encoding='utf-8') as f:
+    with open(f"./src/open_r1/rationales/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_case_1_20250521_sample.json", 'r', encoding='utf-8') as f:
         dataset_train_1 = json.load(f)
         random.shuffle(dataset_train_1)
         print("train3:", len(dataset_train_1))
@@ -202,8 +166,6 @@ def main(script_args, training_args, model_args):
     ###############
     # Training loop
     ###############
-    
-    
     logger.info("*** Train ***")
     checkpoint = None
     if training_args.resume_from_checkpoint is not None:
@@ -232,7 +194,6 @@ def main(script_args, training_args, model_args):
     if trainer.accelerator.is_main_process:
         trainer.create_model_card(**kwargs)
         # Restore k,v cache for fast inference
-        # trainer.model.config.use_cache = True
         trainer.model.config.save_pretrained(training_args.output_dir)
 
     ##########
@@ -257,29 +218,3 @@ if __name__ == "__main__":
     parser = TrlParser((ScriptArguments, SFTConfig, ModelConfig))
     script_args, training_args, model_args = parser.parse_args_and_config()
     main(script_args, training_args, model_args)
-    
-    
-    
-    
-    
-    
-    
-    
-
-    # task1: meta
-    # with open(f"./src/open_r1/sasrec/amazon_dataset/meta_dataset/amazon_{domain}_llm_train_20250521.json", 'r', encoding='utf-8') as f:
-    #     dataset_train_3 = json.load(f)
-    #     random.shuffle(dataset_train_3)
-    #     # dataset_train_3 = dataset_train_3[:200]
-    #     print("train1:", len(dataset_train_3))
-    #     dataset_train.extend(dataset_train_3)
-
-    # # task2: sr
-    # with open(f"./src/open_r1/sasrec/amazon_dataset/llm_dataset/amazon_{domain}_llm_train_case_2_20250521.json", 'r', encoding='utf-8') as f:
-    #     dataset_train_2 = json.load(f)
-    #     print("train2:", len(dataset_train_2))
-    #     random.shuffle(dataset_train_2)
-    #     # dataset_train_2 = dataset_train_2[:200]
-    #     dataset_train.extend(dataset_train_2)
-
-    #task3: srr

@@ -1,24 +1,32 @@
-import multiprocessing as mp
-import numpy as np
-from datasets import load_from_disk
-
-import torch
-import tqdm
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# -----------------------------------------------------------------------------
+# Author      : -
+# Email       : -
+# Date        : 2025-09-23
+# Description : inference
+# License     : -
+# -----------------------------------------------------------------------------
 import json
 import re
-import pandas as pd
 import sys
 import subprocess
 import os
+
+import multiprocessing as mp
+import numpy as np
+import pandas as pd
+from datasets import load_from_disk
+import torch
+import tqdm
 import math
 from vllm import LLM, SamplingParams
 from transformers import AutoModelForCausalLM, AutoTokenizer, LogitsProcessor, LogitsProcessorList, BitsAndBytesConfig
 from huggingface_hub import login
-import re
+
 
 os.environ['VLLM_USE_V1'] = '0'
 login(token='xxx')
-
 
 
 def filter_valid_asins(string_list):
@@ -85,6 +93,10 @@ def inference():
     type_ = '001'
     stage = 'cadpo'    
     domain = "Amazon_Fashion"
+    
+    num_gen = 8
+    batch_size = 128
+    
     print(domain)
     model_name = f"data/google_gemma-3-4b-it_{stage}_{type_}_amazon_{domain}_lora"
     llm = LLM(model=model_name, max_model_len=13000, tensor_parallel_size=2, dtype=torch.bfloat16, trust_remote_code=True)
@@ -103,7 +115,7 @@ def inference():
 
         return {'text':tokenizer.apply_chat_template(prompt, tokenize=False, add_generation_prompt=True)}    
 
-    num_gen = 8
+
     sampling_params_with_processor = SamplingParams(
         temperature=0.7,
         top_k=50,
@@ -113,13 +125,9 @@ def inference():
         stop = ["</item_id>"],
     )
     
-
-  
     prompts = [make_sft_conversation(x)['text'] for x in df_final_amazon]
-    batch_size = 128
+   
     
-    
-
     rationals = []
     rationals_ = []
     for index in tqdm.tqdm(range(0, len(prompts), batch_size)):
@@ -135,7 +143,7 @@ def inference():
 
         rationals_.extend(output_text)
 
-    rationals_name = f"""./amazon_dataset/inference_list_{domain}_test_{stage}_ndcg_{type_}_{task}_2.json"""
+    rationals_name = f"""./amazon_dataset/inference_list_{domain}_test_{stage}_ndcg_{type_}_{task}.json"""
     with open(rationals_name, "w") as f:
         json.dump(rationals, f)  
         

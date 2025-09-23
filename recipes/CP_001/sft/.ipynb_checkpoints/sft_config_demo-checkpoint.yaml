@@ -1,27 +1,25 @@
 # Model arguments
-model_name_or_path: Qwen/Qwen3-4B-Instruct-2507 #google/gemma-3-4b-it
+model_name_or_path: google/gemma-3-4b-it
 model_revision: main
 torch_dtype: bfloat16
-attn_implementation: flash_attention_2 #flash_attention_2 #flash_attention_2 #flash_attention_2 eager
-domain : "Amazon_Fashion"
-
+attn_implementation: flash_attention_2
+domain : "Grocery_and_Gourmet_Food"
 # Data training arguments
-dataset_name: './load_data/dataset/foundation_merged_202504_train.json' #'./load_data/dataset/df_final_gudok_seed.json'
+dataset_name: '../data'
 dataset_num_proc: 48
-
 # SFT trainer config
 bf16: true
 do_eval: false
-eval_strategy: 'no' #'no' 'steps'
-eval_steps: 100 #25
+eval_strategy: 'no' 
+eval_steps: 100
 gradient_accumulation_steps: 8
-gradient_checkpointing: True #true-true가 원래 
+gradient_checkpointing: True  
 gradient_checkpointing_kwargs:
-  use_reentrant: True #false
-hub_model_id:  Qwen/Qwen3-4B-Instruct-2507_sft_001_amazon_Amazon_Fashion #google_gemma-3-4b-it_sft_001_amazon_Office_Products
-output_dir: data/Qwen/Qwen3-4B-Instruct-2507_sft_001_amazon_Amazon_Fashion #data/google_gemma-3-4b-it_sft_001_amazon_Office_Products
+  use_reentrant: True 
+hub_model_id:  google_gemma-3-4b-it_sft_001_amazon_Grocery_and_Gourmet_Food
+output_dir: data/google_gemma-3-4b-it_sft_001_amazon_Grocery_and_Gourmet_Food
 hub_strategy: every_save
-learning_rate: 5.0e-05 #5.0e-05 #5.0e-05 #1e-4
+learning_rate: 5.0e-05
 log_level: info
 logging_steps: 1
 logging_strategy: steps
@@ -29,13 +27,12 @@ lr_scheduler_type: cosine_with_min_lr
 lr_scheduler_kwargs:
   min_lr_rate: 0.1
 packing: False
-# max_length: 10000
-max_seq_length: 10000 #12000 #12000 #5000
-max_steps: -1 #1400 # 무시 
-num_train_epochs: 2 #3 #-1 # 2 #3
+max_seq_length: 10000
+max_steps: -1  
+num_train_epochs: 2
 overwrite_output_dir: true
 per_device_eval_batch_size: 2
-per_device_train_batch_size: 4 #2 #12 # meta: 192, sr:16, srr:2 #3
+per_device_train_batch_size: 4
 push_to_hub: false
 report_to:
 - wandb
@@ -46,9 +43,9 @@ seed: 42
 use_liger: true
 warmup_ratio: 0.05
 use_peft: true
-lora_target_modules: ['v_proj', 'q_proj', 'k_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'] #['v_proj', 'q_proj'] #["q_proj", "v_proj"]
+lora_target_modules: ['v_proj', 'q_proj', 'k_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj']
 lora_alpha: 16
-lora_r: 8 #8
+lora_r: 8
 lora_dropout : 0
 bias : "none"
 lora_task_type : "CAUSAL_LM"
@@ -58,7 +55,3 @@ dataset_text_field: 'text'
 trust_remote_code: True
 use_liger_kernel: True
 group_by_length : True
-# dataloader_shuffle : True
-# load_in_4bit: True
-# bnb_4bit_quant_type : 'nf4'
-# bnb_4bit_compute_dtype: bfloat16

@@ -1,3 +1,17 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# -----------------------------------------------------------------------------
+# Author      : -
+# Email       : -
+# Date        : 2025-09-23
+# Description : inference
+# License     : -
+# -----------------------------------------------------------------------------
+from typing import Any, Callable, Optional, TypeVar, Union
+
+
+
+
 import torch
 import torch.nn.functional as F
 from transformers import AutoTokenizer
@@ -13,8 +27,6 @@ import warnings
 from collections import defaultdict, deque
 from collections.abc import Sequence
 from itertools import takewhile
-from typing import Any, Callable, Optional, TypeVar, Union
-
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -23,19 +35,15 @@ from datasets import Dataset, DatasetDict
 from transformers import PreTrainedTokenizerBase
 from torch.utils.data import DataLoader
 from transformers.data.data_collator import DataCollatorMixin
-import torch
 from torch import nn
-    
 from typing import Any, Dict, List, Optional, Union
-import torch
 from torch.utils.data import DataLoader
 from accelerate.utils import tqdm
 from transformers.data.data_collator import DataCollatorMixin
-from transformers import PreTrainedTokenizerBase#, TrainerCallback #, EvalLoopOutput
+from transformers import PreTrainedTokenizerBase
 from datasets import Dataset, IterableDataset
 from transformers.trainer_callback import TrainerCallback
 import numpy as np
-
 from sentence_transformers import SentenceTransformer
 from torch.distributions.normal import Normal
 
@@ -781,10 +789,6 @@ class CADPOTrainer(DPOTrainer):
         """
         
         penalty_h, penalty_e, penalty_he = self._compute_penalties_with_cdf(batch)
-        
-        
-        
-        
         
         # (a) prompt 
         prompt_ids   = batch["prompt_input_ids"]
