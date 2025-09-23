@@ -1,4 +1,4 @@
-# CAPO: Conflict-Aware Preference Optimization for Recommendation-Rationale Alignment
+# CAPO: Conflict-Aware Direct Preference Optimization
 
 This repository provides code for training a Large Language Model (LLM) on recommendation rationale generation using:
 
@@ -65,9 +65,7 @@ bash sft.sh
 ```
 
 (1) Uses gemma-3-4b-it as the backbone
-
 (2) Configured for DeepSpeed ZeRO-2 with 2 GPUs
-
 (3) Ensure each GPU has at least 24GB memory
 
 
@@ -80,11 +78,8 @@ bash cadpo.sh
 ```
 
 This will:
-
 (1) Load the SFT-trained checkpoint
-
 (2) Apply CAPO-style preference optimization
-
 (3) Align the model with both revealed and rationalized preferences
 
 Also configured for DeepSpeed ZeRO-2 and 2-GPU setup
