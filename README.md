@@ -1,0 +1,90 @@
+# CAPO: Conflict-Aware Preference Optimization for Recommendation-Rationale Alignment
+
+This repository provides code for training a Large Language Model (LLM) on recommendation rationale generation using:
+
+- **Supervised Fine-Tuning (SFT)** as the initial stage, and  
+- **Conflict-Aware Preference Optimization (CAPO)** as a reinforcement learning–style objective for preference calibration.
+
+The dataset is based on Amazon Reviews and has already been **publicly released**.
+
+> ✅ This project assumes a **2×GPU** environment and uses **DeepSpeed ZeRO-2**.
+
+---
+
+## Project Structure
+
+```
+.
+├── sft.sh              # Stage 1: Supervised Fine-Tuning
+├── cadpo.sh            # Stage 2: CAPO Reinforcement Learning
+├── src/
+│   └── open_r1/
+│       └── rationales/
+│           └── amazon_dataset/
+│               └── [Place the full dataset here]
+```
+
+---
+
+## Quick Start
+
+## Environment Setting
+***
+```bash
+pip install -r requirements.txt
+```
+
+
+### 1. Download the Dataset
+
+Please download the full Amazon rationale dataset (already released) and place it under:
+
+src/open_r1/rationales/amazon_dataset/
+
+---
+
+### 2. Hugging Face Access for Gemma
+
+This project uses [`gemma-3-4b-it`](https://huggingface.co/google/gemma-3-4b-it) as the LLM backbone.
+
+Make sure you:
+- Have a [Hugging Face](https://huggingface.co/) account
+- Accept the terms for Gemma model access
+- Authenticate with your Hugging Face token:
+
+```bash
+huggingface-cli login
+```
+
+### 3. Stage 1: Supervised Fine-Tuning (SFT)
+
+Run the following script to fine-tune the base LLM:
+
+```bash
+bash sft.sh
+```
+
+(1) Uses gemma-3-4b-it as the backbone
+
+(2) Configured for DeepSpeed ZeRO-2 with 2 GPUs
+
+(3) Ensure each GPU has at least 24GB memory
+
+
+### 4. Stage 2: Conflict-Aware Preference Optimization (CAPO)
+
+Once SFT is complete, run:
+
+```bash
+bash cadpo.sh
+```
+
+This will:
+
+(1) Load the SFT-trained checkpoint
+
+(2) Apply CAPO-style preference optimization
+
+(3) Align the model with both revealed and rationalized preferences
+
+Also configured for DeepSpeed ZeRO-2 and 2-GPU setup
