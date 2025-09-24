@@ -1,9 +1,9 @@
 # C-APO: Conflict-Aware Direct Preference Optimization
 
-This repository provides code for training a Large Language Model (LLM) on recommendation rationale generation using:
+This repository provides code for our paper "More Than What Was Chosen: Explainable LLM-based Recommendation Beyond Noisy User Preferences."
 
 - **Supervised Fine-Tuning (SFT)** as the initial stage, and  
-- **Conflict-Aware Preference Optimization (CAPO)** as a reinforcement learning–style objective for preference calibration.
+- **Conflict-Aware Preference Optimization (C-APO)** as a reinforcement learning–style objective for preference calibration.
 
 We referred to the source code of Open-R1 (https://github.com/huggingface/open-r1).
 The dataset is based on Amazon Reviews and has already been **publicly released**.
