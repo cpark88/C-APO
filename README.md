@@ -37,7 +37,7 @@ pip install -r requirements.txt
 
 ### 1. Download the Dataset
 
-Please download the full Amazon rationale dataset (already released) and place it under:
+Please download the full Amazon rationale dataset (https://drive.google.com/drive/folders/1EGI8ZJ7ABjrKrniybddEA24PleR2V31M?usp=share_link) and place it under:
 
 src/open_r1/rationales/amazon_dataset/
 
