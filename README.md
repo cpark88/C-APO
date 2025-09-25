@@ -1,6 +1,6 @@
 # C-APO: Conflict-Aware Direct Preference Optimization
 
-This repository provides code for our paper "More Than What Was Chosen: Explainable LLM-based Recommendation Beyond Noisy User Preferences."
+This repository provides code for our paper "More Than What Was Chosen: LLM-based Explainable Recommendation Beyond Noisy User Preferences."
 
 - **Supervised Fine-Tuning (SFT)** as the initial stage, and  
 - **Conflict-Aware Preference Optimization (C-APO)** as a reinforcement learning–style objective for preference calibration.
