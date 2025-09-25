@@ -4,7 +4,7 @@
 # Author      : -
 # Email       : -
 # Date        : 2025-09-23
-# Description : inference
+# Description : SFT script
 # License     : -
 # -----------------------------------------------------------------------------
 

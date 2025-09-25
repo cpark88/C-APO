@@ -4,7 +4,7 @@
 # Author      : -
 # Email       : -
 # Date        : 2025-09-23
-# Description : inference
+# Description : C-APO trainer
 # License     : -
 # -----------------------------------------------------------------------------
 from typing import Any, Callable, Optional, TypeVar, Union
