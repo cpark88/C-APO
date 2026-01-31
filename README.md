@@ -1,4 +1,4 @@
-# C-APO: Conflict-Aware Direct Preference Optimization
+# C-APO: Conflict-Aware Direct Preference Optimization (ICLR '26)
 
 This repository provides code for our paper "More Than What Was Chosen: LLM-based Explainable Recommendation Beyond Noisy User Preferences."
 
