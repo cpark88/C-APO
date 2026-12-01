@@ -84,3 +84,18 @@ This will:
 (3) Align the model with both revealed and rationalized preferences
 
 Also configured for DeepSpeed ZeRO-2 and 2-GPU setup
+
+## Citation
+
+If you find this work useful, please cite our paper:
+
+```bibtex
+@inproceedings{park2026more,
+  title={More Than What Was Chosen: LLM-based Explainable Recommendation Beyond Noisy User Preferences},
+  author={Park, Chung and Yun, Hyeongjun and Kim, Taesan and Hong, Junui and Hong, Dongjoon and Myong, Mira and Oh, Jihoon and Cho, MinCheol and Park, Kijung and Choi, Min and others},
+  booktitle={International Conference on Learning Representations},
+  volume={2026},
+  pages={24741--24764},
+  year={2026}
+}
+```
